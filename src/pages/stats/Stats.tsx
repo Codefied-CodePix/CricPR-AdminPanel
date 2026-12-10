@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/ca
 import { PageHeader } from '../../components/common/PageHeader'
 import { TrendingUp, Target, Zap, Award, Trophy } from 'lucide-react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
+import { EntityLink } from '../../components/common/EntityLink'
 import { PlayerAvatar } from '../../components/common/PlayerAvatar'
 import { Select } from '../../components/ui/select'
 import { useStats, useStatsLeaderboards } from '../../hooks/useStats'
@@ -174,7 +175,9 @@ export function Stats() {
                               src={null}
                               name={player.name}
                             />
-                            <span className="font-medium">{player.name}</span>
+                            <EntityLink type="player" id={player.playerId}>
+                              {player.name}
+                            </EntityLink>
                           </div>
                         </TableCell>
                         <TableCell className="text-right font-semibold text-green-600 dark:text-green-400">
@@ -230,7 +233,9 @@ export function Stats() {
                               src={null}
                               name={player.name}
                             />
-                            <span className="font-medium">{player.name}</span>
+                            <EntityLink type="player" id={player.playerId}>
+                              {player.name}
+                            </EntityLink>
                           </div>
                         </TableCell>
                         <TableCell className="text-right font-semibold text-red-600 dark:text-red-400">

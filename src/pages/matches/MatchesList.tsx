@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { Button } from '../../components/ui/button'
+import { EntityLink } from '../../components/common/EntityLink'
 import { PageHeader } from '../../components/common/PageHeader'
-import { Badge } from '../../components/ui/badge'
+import { StatusBadge } from '../../components/common/StatusBadge'
 import { ConfirmDeleteDialog } from '../../components/common/ConfirmDeleteDialog'
 import { useToast } from '../../components/ui/toast'
 import { Input } from '../../components/ui/input'
@@ -20,7 +21,9 @@ import { format } from 'date-fns'
 // Status options
 const STATUS_OPTIONS = [
   { value: 'scheduled', label: 'Scheduled' },
+  { value: 'notStarted', label: 'Not Started' },
   { value: 'live', label: 'Live' },
+  { value: 'inProgress', label: 'In Progress' },
   { value: 'completed', label: 'Completed' },
   { value: 'cancelled', label: 'Cancelled' },
   { value: 'abandoned', label: 'Abandoned' },
@@ -202,26 +205,29 @@ export function MatchesList() {
                       className="cursor-pointer"
                       onClick={() => navigate(`/matches/${match.id}`)}
                     >
-                      <TableCell className="font-medium">{match.title}</TableCell>
+                      <TableCell className="font-medium">
+                        <EntityLink type="match" id={match.id}>
+                          {match.title}
+                        </EntityLink>
+                      </TableCell>
                       <TableCell>
-                        {match.tournamentName || match.matchType}
+                        {match.tournamentId ? (
+                          <EntityLink
+                            type="tournament"
+                            id={match.tournamentId}
+                          >
+                            {match.tournamentName || 'Tournament'}
+                          </EntityLink>
+                        ) : (
+                          match.tournamentName || match.matchType
+                        )}
                       </TableCell>
                       <TableCell>
                         {match.date ? format(new Date(match.date), 'MMM dd, yyyy') : '-'}
                       </TableCell>
                       <TableCell>{match.location}</TableCell>
                       <TableCell>
-                        <Badge
-                          variant={
-                            match.status === 'completed'
-                              ? 'success'
-                              : match.status === 'live'
-                              ? 'destructive'
-                              : 'secondary'
-                          }
-                        >
-                          {match.status}
-                        </Badge>
+                        <StatusBadge status={match.status} />
                       </TableCell>
                       <TableCell>{match.result || '-'}</TableCell>
                       <TableCell>

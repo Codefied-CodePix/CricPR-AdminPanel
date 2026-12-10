@@ -1,6 +1,7 @@
 import api, { handleApiError, unwrapData, type V2Envelope } from './api'
 
 export interface PlayerMatch {
+  matchId: string | null
   matchTitle: string
   startDate: string
   runs: number
@@ -77,6 +78,7 @@ export const playerApi = {
       const bowling = data.bowling || {}
 
       const matchesArray: PlayerMatch[] = (data.stats || []).slice(0, 50).map((row) => ({
+        matchId: row.matchId ? String(row.matchId) : null,
         matchTitle: String(row.matchTitle || row.matchId || 'Match'),
         startDate: String(row.createdAt || row.startDatetime || new Date().toISOString()),
         runs: Number(row.batting_runs || row.battingRuns || 0),

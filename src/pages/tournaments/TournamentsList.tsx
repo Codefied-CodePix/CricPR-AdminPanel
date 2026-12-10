@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { Button } from '../../components/ui/button'
+import { EntityLink } from '../../components/common/EntityLink'
 import { PageHeader } from '../../components/common/PageHeader'
-import { Badge } from '../../components/ui/badge'
+import { StatusBadge } from '../../components/common/StatusBadge'
 import { ConfirmDeleteDialog } from '../../components/common/ConfirmDeleteDialog'
 import { useToast } from '../../components/ui/toast'
 import { Select } from '../../components/ui/select'
@@ -15,8 +16,6 @@ import { useTournaments } from '../../hooks/useTournaments'
 import { tournamentsApi } from '../../services/tournamentsApi'
 import type { Tournament } from '../../services/tournamentsApi'
 import { format } from 'date-fns'
-import { tournamentStatusVariant } from '../../utils/tournamentStatus'
-
 // Sort options
 const SORT_OPTIONS = [
   { value: 'totalMatches', label: 'Total Matches' },
@@ -189,7 +188,11 @@ export function TournamentsList() {
                       className="cursor-pointer"
                       onClick={() => navigate(`/tournaments/${tournament.tournamentId}`)}
                     >
-                      <TableCell className="font-medium">{tournament.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <EntityLink type="tournament" id={tournament.tournamentId}>
+                          {tournament.name}
+                        </EntityLink>
+                      </TableCell>
                       <TableCell>
                         {format(new Date(tournament.startDate), 'MMM dd, yyyy')}
                       </TableCell>
@@ -199,9 +202,7 @@ export function TournamentsList() {
                       <TableCell>{tournament.totalMatches}</TableCell>
                       <TableCell>{tournament.totalTeams}</TableCell>
                       <TableCell>
-                        <Badge variant={tournamentStatusVariant(tournament.status)}>
-                          {tournament.status}
-                        </Badge>
+                        <StatusBadge status={tournament.status} />
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">

@@ -6,7 +6,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/ta
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
 import { Badge } from '../../components/ui/badge'
 import { Avatar, AvatarImage, AvatarFallback } from '../../components/ui/avatar'
+import { CopyableId } from '../../components/common/CopyableId'
+import { EntityLink } from '../../components/common/EntityLink'
 import { PlayerAvatar } from '../../components/common/PlayerAvatar'
+import { StatusBadge } from '../../components/common/StatusBadge'
 import { useTeam } from '../../hooks/useTeam'
 import { format } from 'date-fns'
 
@@ -74,10 +77,25 @@ export function TeamDetail() {
               <h1 className="text-4xl font-bold tracking-tight text-white drop-shadow-lg">
                 {team.teamName}
               </h1>
+              <CopyableId
+                value={team.teamId}
+                label="Team ID"
+                truncate={false}
+                className="text-white/90"
+              />
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-1.5 text-white/90">
                   <Trophy className="h-4 w-4" />
-                  <span className="text-sm font-medium">Captain: {team.teamCaptain}</span>
+                  <span className="text-sm font-medium">
+                    Captain:{' '}
+                    <EntityLink
+                      type="player"
+                      id={team.teamCaptainId}
+                      className="text-white hover:text-white"
+                    >
+                      {team.teamCaptain}
+                    </EntityLink>
+                  </span>
                 </div>
                 {team.teamCity && (
                   <div className="flex items-center gap-1.5 text-white/90">
@@ -178,7 +196,11 @@ export function TeamDetail() {
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Captain</p>
-                    <p className="font-semibold">{team.teamCaptain}</p>
+                    <p className="font-semibold">
+                      <EntityLink type="player" id={team.teamCaptainId}>
+                        {team.teamCaptain}
+                      </EntityLink>
+                    </p>
                   </div>
                 </div>
                 <Badge variant="outline">Captain</Badge>
@@ -293,9 +315,17 @@ export function TeamDetail() {
                   <TableBody>
                     {team.matches && team.matches.length > 0 ? (
                       team.matches.map((match, index) => (
-                        <TableRow key={index} className="hover:bg-primary/5 transition-colors">
+                        <TableRow
+                          key={match.matchId || index}
+                          className={`hover:bg-primary/5 transition-colors ${match.matchId ? 'cursor-pointer' : ''}`}
+                          onClick={() => {
+                            if (match.matchId) navigate(`/matches/${match.matchId}`)
+                          }}
+                        >
                           <TableCell className="font-medium">
-                            {match.title}
+                            <EntityLink type="match" id={match.matchId}>
+                              {match.title}
+                            </EntityLink>
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2">
@@ -306,17 +336,7 @@ export function TeamDetail() {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge
-                              variant={
-                                match.status === 'completed'
-                                  ? 'success'
-                                  : match.status === 'live'
-                                  ? 'destructive'
-                                  : 'secondary'
-                              }
-                            >
-                              {match.status}
-                            </Badge>
+                            <StatusBadge status={match.status} />
                           </TableCell>
                           <TableCell className="font-medium">{match.result || 'N/A'}</TableCell>
                         </TableRow>
@@ -370,7 +390,9 @@ export function TeamDetail() {
                                   src={player.playerProfilePic}
                                   name={player.playerName}
                                 />
-                                <span className="font-medium">{player.playerName}</span>
+                                <EntityLink type="player" id={player.playerId}>
+                                  {player.playerName}
+                                </EntityLink>
                               </div>
                             </TableCell>
                             <TableCell>
@@ -428,7 +450,9 @@ export function TeamDetail() {
                       src={team.players[0].playerProfilePic}
                       name={team.players[0].playerName}
                     />
-                    <span className="text-sm font-medium">{team.players[0].playerName}</span>
+                    <EntityLink type="player" id={team.players[0].playerId}>
+                      {team.players[0].playerName}
+                    </EntityLink>
                   </div>
                 )}
               </CardContent>
@@ -458,7 +482,9 @@ export function TeamDetail() {
                             src={bestBowlingPlayer.playerProfilePic}
                             name={bestBowlingPlayer.playerName}
                           />
-                          <span className="text-sm font-medium">{bestBowlingPlayer.playerName}</span>
+                          <EntityLink type="player" id={bestBowlingPlayer.playerId}>
+                            {bestBowlingPlayer.playerName}
+                          </EntityLink>
                         </div>
                       ) : null
                     })()}

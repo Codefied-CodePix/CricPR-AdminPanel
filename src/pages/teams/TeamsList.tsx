@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Trash2, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { ChangeEvent } from 'react'
 import { Button } from '../../components/ui/button'
+import { EntityLink } from '../../components/common/EntityLink'
 import { PageHeader } from '../../components/common/PageHeader'
 import { ConfirmDeleteDialog } from '../../components/common/ConfirmDeleteDialog'
 import { useToast } from '../../components/ui/toast'
@@ -234,8 +235,16 @@ export function TeamsList() {
                       className="cursor-pointer"
                       onClick={() => navigate(`/teams/${team.teamId}`)}
                     >
-                      <TableCell className="font-medium">{team.teamName}</TableCell>
-                      <TableCell>{team.captainName}</TableCell>
+                      <TableCell className="font-medium">
+                        <EntityLink type="team" id={team.teamId}>
+                          {team.teamName}
+                        </EntityLink>
+                      </TableCell>
+                      <TableCell>
+                        <EntityLink type="player" id={team.captainId}>
+                          {team.captainName || '—'}
+                        </EntityLink>
+                      </TableCell>
                       <TableCell>{team.city}</TableCell>
                       <TableCell>{team.matches}</TableCell>
                       <TableCell>{team.wins}</TableCell>
