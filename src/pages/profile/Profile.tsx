@@ -8,6 +8,8 @@ import { Input } from '../../components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
 import { Avatar, AvatarImage, AvatarFallback } from '../../components/ui/avatar'
 import { Badge } from '../../components/ui/badge'
+import { CopyableId } from '../../components/common/CopyableId'
+import { StatusBadge } from '../../components/common/StatusBadge'
 import { useToast } from '../../components/ui/toast'
 import { useAuthStore } from '../../store/useAuthStore'
 import { authApi } from '../../services/authApi'
@@ -264,6 +266,7 @@ export function Profile() {
                   <p className="text-sm text-red">{nameErrors.name.message}</p>
                 )}
                 <p className="text-muted-foreground">{user.email}</p>
+                <CopyableId value={user.id} label="User ID" truncate={false} />
               </div>
             </div>
 
@@ -282,18 +285,16 @@ export function Profile() {
                     {user.isEmailVerified ? 'Yes' : 'No'}
                   </p>
                 </div>
-                <Badge variant={user.isEmailVerified ? 'success' : 'secondary'}>
-                  {user.isEmailVerified ? 'Verified' : 'Not Verified'}
-                </Badge>
+                <StatusBadge
+                  status={user.isEmailVerified ? 'verified' : 'notSent'}
+                  label={user.isEmailVerified ? 'Verified' : 'Not Verified'}
+                />
               </div>
               <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
                 <div>
                   <p className="text-xs text-muted-foreground">Status</p>
-                  <p className="font-semibold capitalize">{user.status || 'Active'}</p>
                 </div>
-                <Badge variant="outline" className="capitalize">
-                  {user.status || 'Active'}
-                </Badge>
+                <StatusBadge status={user.status || 'active'} />
               </div>
             </div>
           </CardContent>

@@ -5,6 +5,7 @@ export interface Match {
   id: string
   title: string
   matchType: string
+  tournamentId: string | null
   tournamentName: string | null
   date: string
   location: string
@@ -43,6 +44,7 @@ export interface BattingStat {
 }
 
 export interface BowlingStat {
+  playerId?: string
   playerName: string
   overs: string
   maidens: number
@@ -89,6 +91,15 @@ export interface TeamScore {
   overs: string
 }
 
+export interface PlayerOfTheMatch {
+  playerId?: string | null
+  playerName: string
+  teamName: string
+  playerImage: string | null
+  battingStats: PlayerOfTheMatchBattingStats
+  bowlingStats: PlayerOfTheMatchBowlingStats
+}
+
 export interface PlayerOfTheMatchBattingStats {
   runs: number
   balls: number
@@ -104,14 +115,6 @@ export interface PlayerOfTheMatchBowlingStats {
   wickets: number
 }
 
-export interface PlayerOfTheMatch {
-  playerName: string
-  teamName: string
-  playerImage: string | null
-  battingStats: PlayerOfTheMatchBattingStats
-  bowlingStats: PlayerOfTheMatchBowlingStats
-}
-
 export interface Summary {
   match: ScorecardMatch
   teamScores: TeamScore[]
@@ -120,13 +123,17 @@ export interface Summary {
 }
 
 export interface MatchDetail {
+  id: string
   matchTitle: string
+  teamAId: string | null
+  teamBId: string | null
   teamAName: string
   teamBName: string
   teamALogo: string | null
   teamBLogo: string | null
   status: string
   result: string | null
+  tournamentId: string | null
   tournamentName: string | null
   startDate: string
   startTime: string
@@ -161,6 +168,7 @@ interface ScorecardApi {
       dismissal?: string | null
     }>
     bowlingStats?: Array<{
+      playerId?: string
       playerName: string
       playerDisplayName?: string
       overs?: string
@@ -175,8 +183,10 @@ interface ScorecardApi {
   }>
   result?: string | null
   winner?: { name: string; score: string } | null
-  tournament?: { name?: string } | null
+  tournament?: { id?: string; name?: string } | null
   playerOfTheMatch?: {
+    id?: string
+    playerId?: string
     name: string
     playerDisplayName?: string
     teamName?: string
@@ -191,6 +201,7 @@ interface ScorecardApi {
 
 function emptyPlayerOfMatch(): PlayerOfTheMatch {
   return {
+    playerId: null,
     playerName: 'N/A',
     teamName: '',
     playerImage: null,
@@ -214,6 +225,7 @@ export const matchesApi = {
             id: string
             title?: string
             matchType?: string
+            tournamentId?: string | null
             tournamentName?: string | null
             date?: string
             location?: string | null
@@ -236,6 +248,7 @@ export const matchesApi = {
             m.title ||
             `${m.teamAName || 'Team A'} vs ${m.teamBName || 'Team B'}`,
           matchType: m.matchType || 'friendly',
+          tournamentId: m.tournamentId ?? null,
           tournamentName: m.tournamentName ?? null,
           date: m.date || '',
           location: m.location || '',
@@ -263,8 +276,17 @@ export const matchesApi = {
           startDatetime?: string | null
           endDateTime?: string | null
           resultText?: string | null
-          teamA?: { id?: string; team?: { name?: string; logo?: string | null } }
-          teamB?: { id?: string; team?: { name?: string; logo?: string | null } }
+          teamA?: {
+            id?: string
+            teamId?: string
+            team?: { id?: string; name?: string; logo?: string | null }
+          }
+          teamB?: {
+            id?: string
+            teamId?: string
+            team?: { id?: string; name?: string; logo?: string | null }
+          }
+          tournament?: { id?: string; name?: string } | null
           config?: { location?: string; overs?: number }
           innings?: Array<Record<string, unknown>>
           scorecard?: ScorecardApi | null
@@ -342,6 +364,7 @@ export const matchesApi = {
             playerId: b.playerId,
           })),
           bowlingStats: (inn?.bowlingStats ?? []).map((b) => ({
+            playerId: b.playerId,
             playerName: b.playerDisplayName || b.playerName,
             overs: String(b.overs ?? '0.0'),
             maidens: Number(b.maidens ?? 0),
@@ -361,6 +384,15 @@ export const matchesApi = {
         buildTeam(match.teamB?.id, teamBName, teamBLogo),
       ]
 
+      const teamAId =
+        match.teamA?.team?.id || match.teamA?.teamId || null
+      const teamBId =
+        match.teamB?.team?.id || match.teamB?.teamId || null
+      const tournamentId =
+        match.tournament?.id || card?.tournament?.id || null
+      const tournamentName =
+        match.tournament?.name || card?.tournament?.name || null
+
       const teamScores: TeamScore[] = teams.map((t) => ({
         teamName: t.teamName,
         teamLogo: t.teamLogo,
@@ -372,6 +404,7 @@ export const matchesApi = {
       const potm = card?.playerOfTheMatch
       const playerOfTheMatch: PlayerOfTheMatch = potm
         ? {
+            playerId: potm.playerId || potm.id || null,
             playerName: potm.playerDisplayName || potm.name,
             teamName: potm.teamName ?? '',
             playerImage: null,
@@ -392,14 +425,18 @@ export const matchesApi = {
         : emptyPlayerOfMatch()
 
       return {
+        id: String(match.id || matchId),
         matchTitle: title,
+        teamAId,
+        teamBId,
         teamAName,
         teamBName,
         teamALogo,
         teamBLogo,
         status,
         result: resultText,
-        tournamentName: card?.tournament?.name ?? null,
+        tournamentId,
+        tournamentName,
         startDate: start,
         startTime: start ? format(new Date(start), 'hh:mm a') : '',
         location,

@@ -49,6 +49,7 @@ export interface TeamPlayer {
 }
 
 export interface TeamMatch {
+  matchId: string | null
   title: string
   date: string
   status: string
@@ -120,6 +121,8 @@ interface TeamDetailApi {
     bowlingInnings?: number
   }>
   matchHistory?: Array<{
+    id?: string
+    matchId?: string
     title?: string
     date?: string | null
     startDatetime?: string | null
@@ -255,6 +258,7 @@ export const teamsApi = {
         highestScore: players.reduce((max, p) => Math.max(max, p.highestScore), 0),
         players,
         matches: (team.matchHistory || []).map((m) => ({
+          matchId: m.matchId || m.id || null,
           title: String(m.title || `${m.teamAName || ''} vs ${m.teamBName || ''}`),
           date: String(m.date || m.startDatetime || m.createdAt || ''),
           status: String(m.status || ''),
