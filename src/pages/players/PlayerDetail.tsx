@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/ca
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs'
 import { Badge } from '../../components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
+import { CopyableId } from '../../components/common/CopyableId'
+import { EntityLink } from '../../components/common/EntityLink'
 import { PlayerAvatar } from '../../components/common/PlayerAvatar'
 import { usePlayer } from '../../hooks/usePlayer'
 import { format } from 'date-fns'
@@ -62,6 +64,12 @@ export function PlayerDetail() {
               <h1 className="text-4xl font-bold tracking-tight text-white drop-shadow-lg">
                 {player.name}
               </h1>
+              <CopyableId
+                value={player.playerId}
+                label="Player ID"
+                truncate={false}
+                className="text-white/90"
+              />
               <div className="flex flex-wrap items-center gap-3">
                 {player.teams && player.teams.length > 0 && (
                   <Badge variant="outline" className="bg-white/20 text-white border-white/30 backdrop-blur-sm">
@@ -413,9 +421,17 @@ export function PlayerDetail() {
                   <TableBody>
                     {player.matchesArray && player.matchesArray.length > 0 ? (
                       player.matchesArray.map((match, index) => (
-                        <TableRow key={index} className="hover:bg-primary/5 transition-colors">
+                        <TableRow
+                          key={match.matchId || index}
+                          className={`hover:bg-primary/5 transition-colors ${match.matchId ? 'cursor-pointer' : ''}`}
+                          onClick={() => {
+                            if (match.matchId) navigate(`/matches/${match.matchId}`)
+                          }}
+                        >
                           <TableCell className="font-medium">
-                            {match.matchTitle}
+                            <EntityLink type="match" id={match.matchId}>
+                              {match.matchTitle}
+                            </EntityLink>
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2">

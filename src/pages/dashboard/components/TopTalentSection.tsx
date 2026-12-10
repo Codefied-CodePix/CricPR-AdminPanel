@@ -20,6 +20,7 @@ import { Input } from "../../../components/ui/input";
 import { Badge } from "../../../components/ui/badge";
 import { Button } from "../../../components/ui/button";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { EntityLink } from "../../../components/common/EntityLink";
 import { PlayerAvatar } from "../../../components/common/PlayerAvatar";
 import { useTopTalent } from "../../../hooks/useDashboard";
 import { ROLE_MAPPING } from "../constants";
@@ -220,11 +221,15 @@ export function TopTalentSection({ initialSkillFilter = "batsman" }: TopTalentSe
                                 src={player.profilePicture}
                                 name={player.name}
                               />
-                              <span className="font-medium">{player.name}</span>
+                              <EntityLink type="player" id={player.playerId}>
+                                {player.name}
+                              </EntityLink>
                             </div>
                           </TableCell>
                           <TableCell>
-                            {player.teams[0]?.name || "N/A"}
+                            <EntityLink type="team" id={player.teams[0]?.id}>
+                              {player.teams[0]?.name || "N/A"}
+                            </EntityLink>
                           </TableCell>
                           <TableCell>{player.city || "N/A"}</TableCell>
                           <TableCell>

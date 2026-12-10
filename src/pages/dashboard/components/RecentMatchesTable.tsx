@@ -14,6 +14,8 @@ import {
   TableHeader,
   TableRow,
 } from "../../../components/ui/table";
+import { EntityLink } from "../../../components/common/EntityLink";
+import { StatusBadge } from "../../../components/common/StatusBadge";
 import type { RecentMatch } from "../../../services/dashboardApi";
 
 interface RecentMatchesTableProps {
@@ -61,24 +63,24 @@ export function RecentMatchesTable({ data, isLoading }: RecentMatchesTableProps)
                   onClick={() => navigate(`/matches/${match.id}`)}
                 >
                   <TableCell>
-                    {match.teams}
+                    <EntityLink type="match" id={match.id}>
+                      {match.teams}
+                    </EntityLink>
                   </TableCell>
-                  <TableCell>{match.tournamentName || match.matchType}</TableCell>
+                  <TableCell>
+                    {match.tournamentId ? (
+                      <EntityLink type="tournament" id={match.tournamentId}>
+                        {match.tournamentName || "Tournament"}
+                      </EntityLink>
+                    ) : (
+                      match.tournamentName || match.matchType
+                    )}
+                  </TableCell>
                   <TableCell>
                     {match.startedAt ? format(new Date(match.startedAt), "MMM dd, yyyy") : "-"}
                   </TableCell>
                   <TableCell>
-                    <span
-                      className={`rounded-full px-2 py-1 text-xs ${
-                        match.status === "completed"
-                          ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                          : match.status === "live"
-                          ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                          : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200"
-                      }`}
-                    >
-                      {match.status}
-                    </span>
+                    <StatusBadge status={match.status} />
                   </TableCell>
                   <TableCell>{match.result || "N/A"}</TableCell>
                 </TableRow>

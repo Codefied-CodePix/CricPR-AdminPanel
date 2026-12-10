@@ -3,6 +3,9 @@ import { ArrowLeft, Calendar, Clock, MapPin, Trophy, Activity, Target } from 'lu
 import { Button } from '../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
 import { Badge } from '../../components/ui/badge'
+import { CopyableId } from '../../components/common/CopyableId'
+import { EntityLink } from '../../components/common/EntityLink'
+import { StatusBadge } from '../../components/common/StatusBadge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
 import { Avatar, AvatarImage, AvatarFallback } from '../../components/ui/avatar'
 import { useMatch } from '../../hooks/useMatch'
@@ -90,12 +93,24 @@ export function MatchDetail() {
             <div className="text-center space-y-2">
               {match.tournamentName && (
                 <Badge variant="outline" className="bg-white/20 text-white border-white/30 backdrop-blur-sm mb-2">
-                  {match.tournamentName}
+                  <EntityLink
+                    type="tournament"
+                    id={match.tournamentId}
+                    className="text-white hover:text-white"
+                  >
+                    {match.tournamentName}
+                  </EntityLink>
                 </Badge>
               )}
               <h1 className="text-4xl font-bold tracking-tight text-white drop-shadow-lg">
                 {match.matchTitle}
               </h1>
+              <CopyableId
+                value={match.id}
+                label="Match ID"
+                truncate={false}
+                className="text-white/90 justify-center"
+              />
             </div>
             <div className="flex items-center gap-8">
               <div className="flex flex-col items-center gap-3">
@@ -109,7 +124,13 @@ export function MatchDetail() {
                       .toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-white font-semibold text-lg">{teamA}</span>
+                <EntityLink
+                  type="team"
+                  id={match.teamAId}
+                  className="text-white font-semibold text-lg hover:text-white"
+                >
+                  {teamA}
+                </EntityLink>
               </div>
               <div className="text-white text-2xl font-bold">VS</div>
               <div className="flex flex-col items-center gap-3">
@@ -123,22 +144,17 @@ export function MatchDetail() {
                       .toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <span className="text-white font-semibold text-lg">{teamB}</span>
+                <EntityLink
+                  type="team"
+                  id={match.teamBId}
+                  className="text-white font-semibold text-lg hover:text-white"
+                >
+                  {teamB}
+                </EntityLink>
               </div>
             </div>
             <div className="flex items-center gap-4 text-white/90">
-              <Badge
-                variant={
-                  match.status === 'completed'
-                    ? 'success'
-                    : match.status === 'live'
-                    ? 'destructive'
-                    : 'secondary'
-                }
-                className="bg-white/20 border-white/30 backdrop-blur-sm"
-              >
-                {match.status}
-              </Badge>
+              <StatusBadge status={match.status} />
               {match.result && (
                 <span className="text-sm font-medium">{match.result}</span>
               )}
@@ -212,20 +228,9 @@ export function MatchDetail() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Status</p>
-                  <p className="font-semibold capitalize">{match.status}</p>
+                  <StatusBadge status={match.status} />
                 </div>
               </div>
-              <Badge
-                variant={
-                  match.status === 'completed'
-                    ? 'success'
-                    : match.status === 'live'
-                    ? 'destructive'
-                    : 'secondary'
-                }
-              >
-                {match.status}
-              </Badge>
             </div>
           </CardContent>
         </Card>
@@ -244,7 +249,11 @@ export function MatchDetail() {
                     .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <CardTitle className="text-sm font-medium">{teamA}</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                <EntityLink type="team" id={match.teamAId}>
+                  {teamA}
+                </EntityLink>
+              </CardTitle>
             </div>
           </CardHeader>
           <CardContent className="relative space-y-4">
@@ -267,7 +276,11 @@ export function MatchDetail() {
                       <Trophy className="h-4 w-4 text-green-500" />
                       <div>
                         <p className="text-xs text-muted-foreground">Top Batsman</p>
-                        <p className="text-sm font-semibold">{topBatsman.playerName}</p>
+                        <p className="text-sm font-semibold">
+                          <EntityLink type="player" id={topBatsman.playerId}>
+                            {topBatsman.playerName}
+                          </EntityLink>
+                        </p>
                       </div>
                     </div>
                     <div className="text-right">
@@ -288,7 +301,11 @@ export function MatchDetail() {
                       <Target className="h-4 w-4 text-blue-500" />
                       <div>
                         <p className="text-xs text-muted-foreground">Top Bowler</p>
-                        <p className="text-sm font-semibold">{topBowler.playerName}</p>
+                        <p className="text-sm font-semibold">
+                          <EntityLink type="player" id={topBowler.playerId}>
+                            {topBowler.playerName}
+                          </EntityLink>
+                        </p>
                       </div>
                     </div>
                     <div className="text-right">
@@ -318,7 +335,11 @@ export function MatchDetail() {
                     .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <CardTitle className="text-sm font-medium">{teamB}</CardTitle>
+              <CardTitle className="text-sm font-medium">
+                <EntityLink type="team" id={match.teamBId}>
+                  {teamB}
+                </EntityLink>
+              </CardTitle>
             </div>
           </CardHeader>
           <CardContent className="relative space-y-4">
@@ -341,7 +362,11 @@ export function MatchDetail() {
                       <Trophy className="h-4 w-4 text-green-500" />
                       <div>
                         <p className="text-xs text-muted-foreground">Top Batsman</p>
-                        <p className="text-sm font-semibold">{topBatsman.playerName}</p>
+                        <p className="text-sm font-semibold">
+                          <EntityLink type="player" id={topBatsman.playerId}>
+                            {topBatsman.playerName}
+                          </EntityLink>
+                        </p>
                       </div>
                     </div>
                     <div className="text-right">
@@ -362,7 +387,11 @@ export function MatchDetail() {
                       <Target className="h-4 w-4 text-blue-500" />
                       <div>
                         <p className="text-xs text-muted-foreground">Top Bowler</p>
-                        <p className="text-sm font-semibold">{topBowler.playerName}</p>
+                        <p className="text-sm font-semibold">
+                          <EntityLink type="player" id={topBowler.playerId}>
+                            {topBowler.playerName}
+                          </EntityLink>
+                        </p>
                       </div>
                     </div>
                     <div className="text-right">
@@ -401,7 +430,9 @@ export function MatchDetail() {
                     .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <h3 className="text-lg font-semibold">{teamA} - Batting</h3>
+              <h3 className="text-lg font-semibold">
+                <EntityLink type="team" id={match.teamAId}>{teamA}</EntityLink> - Batting
+              </h3>
             </div>
             <div className="rounded-xl border-2 border-borderShadcn/50 overflow-hidden">
               <Table>
@@ -420,7 +451,9 @@ export function MatchDetail() {
                     teamAData.battingStats.map((player, index) => (
                       <TableRow key={index} className="hover:bg-primary/5 transition-colors">
                         <TableCell className="font-medium">
-                          {player.playerName}
+                          <EntityLink type="player" id={player.playerId}>
+                            {player.playerName}
+                          </EntityLink>
                           {player.isNotOut && player.hasBat && <span className="text-green-600 ml-1">*</span>}
                         </TableCell>
                         <TableCell className="text-right">
@@ -465,7 +498,9 @@ export function MatchDetail() {
                     .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <h3 className="text-lg font-semibold">{teamB} - Bowling</h3>
+              <h3 className="text-lg font-semibold">
+                <EntityLink type="team" id={match.teamBId}>{teamB}</EntityLink> - Bowling
+              </h3>
             </div>
             <div className="rounded-xl border-2 border-borderShadcn/50 overflow-hidden">
               <Table>
@@ -483,7 +518,11 @@ export function MatchDetail() {
                   {teamAData.bowlingStats.length > 0 ? (
                     teamAData.bowlingStats.map((player, index) => (
                       <TableRow key={index} className="hover:bg-primary/5 transition-colors">
-                        <TableCell className="font-medium">{player.playerName}</TableCell>
+                        <TableCell className="font-medium">
+                          <EntityLink type="player" id={player.playerId}>
+                            {player.playerName}
+                          </EntityLink>
+                        </TableCell>
                         <TableCell className="text-right">{player.overs}</TableCell>
                         <TableCell className="text-right">
                           <span className="text-red-600 dark:text-red-400">{player.runs}</span>
@@ -523,7 +562,9 @@ export function MatchDetail() {
                     .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <h3 className="text-lg font-semibold">{teamB} - Batting</h3>
+              <h3 className="text-lg font-semibold">
+                <EntityLink type="team" id={match.teamBId}>{teamB}</EntityLink> - Batting
+              </h3>
             </div>
             <div className="rounded-xl border-2 border-borderShadcn/50 overflow-hidden">
               <Table>
@@ -542,7 +583,9 @@ export function MatchDetail() {
                     teamBData.battingStats.map((player, index) => (
                       <TableRow key={index} className="hover:bg-primary/5 transition-colors">
                         <TableCell className="font-medium">
-                          {player.playerName}
+                          <EntityLink type="player" id={player.playerId}>
+                            {player.playerName}
+                          </EntityLink>
                           {player.isNotOut && player.hasBat && <span className="text-green-600 ml-1">*</span>}
                         </TableCell>
                         <TableCell className="text-right">
@@ -587,7 +630,9 @@ export function MatchDetail() {
                     .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
-              <h3 className="text-lg font-semibold">{teamA} - Bowling</h3>
+              <h3 className="text-lg font-semibold">
+                <EntityLink type="team" id={match.teamAId}>{teamA}</EntityLink> - Bowling
+              </h3>
             </div>
             <div className="rounded-xl border-2 border-borderShadcn/50 overflow-hidden">
               <Table>
@@ -604,7 +649,11 @@ export function MatchDetail() {
                   {teamBData.bowlingStats.length > 0 ? (
                     teamBData.bowlingStats.map((player, index) => (
                       <TableRow key={index} className="hover:bg-primary/5 transition-colors">
-                        <TableCell className="font-medium">{player.playerName}</TableCell>
+                        <TableCell className="font-medium">
+                          <EntityLink type="player" id={player.playerId}>
+                            {player.playerName}
+                          </EntityLink>
+                        </TableCell>
                         <TableCell className="text-right">{player.overs}</TableCell>
                         <TableCell className="text-right">
                           <span className="text-red-600 dark:text-red-400">{player.runs}</span>

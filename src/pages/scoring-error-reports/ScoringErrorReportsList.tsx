@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { format } from 'date-fns'
 import { AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react'
 import { PageHeader } from '../../components/common/PageHeader'
-import { Badge } from '../../components/ui/badge'
+import { CopyableId } from '../../components/common/CopyableId'
+import { EntityLink } from '../../components/common/EntityLink'
+import { StatusBadge } from '../../components/common/StatusBadge'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
 import {
@@ -148,37 +150,58 @@ export function ScoringErrorReportsList() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex flex-col gap-0.5 max-w-[220px]">
-                          <span className="font-medium truncate">
+                        <div className="flex flex-col gap-0.5 max-w-[260px]">
+                          <EntityLink
+                            type="match"
+                            id={report.matchId}
+                            className="truncate"
+                          >
                             {report.match?.title ||
                               report.match?.teamsLabel ||
                               'Unknown match'}
-                          </span>
-                          <span className="text-xs text-muted-foreground truncate">
-                            {report.matchId}
-                          </span>
+                          </EntityLink>
+                          <CopyableId value={report.matchId} label="Match" />
                         </div>
                       </TableCell>
                       <TableCell>
-                        {report.reportedBy?.name ||
-                          report.reportedBy?.email ||
-                          report.reportedByUserId ||
-                          '—'}
+                        <div className="flex flex-col gap-0.5">
+                          <span>
+                            {report.reportedBy?.name ||
+                              report.reportedBy?.email ||
+                              '—'}
+                          </span>
+                          {(report.reportedBy?.id ||
+                            report.reportedByUserId) && (
+                            <CopyableId
+                              value={
+                                report.reportedBy?.id ||
+                                report.reportedByUserId
+                              }
+                            />
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell>
-                        {report.match?.scorer?.name ||
-                          report.match?.scorer?.id ||
-                          '—'}
+                        <div className="flex flex-col gap-0.5">
+                          <span>{report.match?.scorer?.name || '—'}</span>
+                          {report.match?.scorer?.id ? (
+                            <CopyableId value={report.match.scorer.id} />
+                          ) : null}
+                        </div>
                       </TableCell>
                       <TableCell>
-                        {report.tournament?.name || '—'}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={report.emailSent ? 'success' : 'secondary'}
+                        <EntityLink
+                          type="tournament"
+                          id={report.tournament?.id}
                         >
-                          {report.emailSent ? 'Sent' : 'Not sent'}
-                        </Badge>
+                          {report.tournament?.name || '—'}
+                        </EntityLink>
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          status={report.emailSent ? 'sent' : 'notSent'}
+                          label={report.emailSent ? 'Sent' : 'Not Sent'}
+                        />
                       </TableCell>
                     </TableRow>
                   ))

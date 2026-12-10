@@ -52,6 +52,7 @@ export interface RecentMatch {
   title: string
   teams: string
   matchType: string
+  tournamentId: string | null
   tournamentName: string | null
   startedAt: string
   status: string
@@ -217,6 +218,7 @@ export const dashboardApi = {
             id: string
             title?: string
             matchType?: string
+            tournamentId?: string | null
             tournamentName?: string | null
             date?: string | null
             status?: string
@@ -236,6 +238,7 @@ export const dashboardApi = {
           title: m.title || teams,
           teams: m.title || teams,
           matchType: m.matchType || 'friendly',
+          tournamentId: m.tournamentId ?? null,
           tournamentName: m.tournamentName ?? null,
           startedAt: m.date || '',
           status: m.status || 'scheduled',

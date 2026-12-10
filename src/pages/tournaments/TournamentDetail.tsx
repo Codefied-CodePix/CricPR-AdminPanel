@@ -4,11 +4,13 @@ import { Button } from '../../components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs'
 import { Badge } from '../../components/ui/badge'
+import { CopyableId } from '../../components/common/CopyableId'
+import { EntityLink } from '../../components/common/EntityLink'
+import { StatusBadge } from '../../components/common/StatusBadge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table'
 import { Avatar, AvatarImage, AvatarFallback } from '../../components/ui/avatar'
 import { useTournament } from '../../hooks/useTournament'
 import { format } from 'date-fns'
-import { tournamentStatusVariant } from '../../utils/tournamentStatus'
 
 export function TournamentDetail() {
   const { id } = useParams()
@@ -69,6 +71,12 @@ export function TournamentDetail() {
               <h1 className="text-4xl font-bold tracking-tight text-white drop-shadow-lg">
                 {tournament.tournamentName}
               </h1>
+              <CopyableId
+                value={tournament.tournamentId}
+                label="ID"
+                truncate={false}
+                className="text-white/90"
+              />
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-1.5 text-white/90">
                   <Calendar className="h-4 w-4" />
@@ -76,12 +84,7 @@ export function TournamentDetail() {
                     {format(new Date(tournament.startDate), 'MMM dd, yyyy')} - {format(new Date(tournament.endDate), 'MMM dd, yyyy')}
                   </span>
                 </div>
-                <Badge
-                  variant={tournamentStatusVariant(tournament.status)}
-                  className="bg-white/20 border-white/30 backdrop-blur-sm"
-                >
-                  {tournament.status}
-                </Badge>
+                <StatusBadge status={tournament.status} />
               </div>
             </div>
           </div>
@@ -131,12 +134,10 @@ export function TournamentDetail() {
             </div>
           </CardHeader>
           <CardContent className="relative">
-            <Badge
-              variant={tournamentStatusVariant(tournament.status)}
+            <StatusBadge
+              status={tournament.status}
               className="text-base px-3 py-1"
-            >
-              {tournament.status}
-            </Badge>
+            />
             <p className="text-xs text-muted-foreground mt-2">Tournament status</p>
           </CardContent>
         </Card>
@@ -196,7 +197,15 @@ export function TournamentDetail() {
                           onClick={() => navigate(`/matches/${match.matchId}`)}
                         >
                           <TableCell className="font-medium">
-                            {match.teamA?.name || 'Team A'} vs {match.teamB?.name || 'Team B'}
+                            <span className="inline-flex flex-wrap items-center gap-1">
+                              <EntityLink type="team" id={match.teamA?.id}>
+                                {match.teamA?.name || 'Team A'}
+                              </EntityLink>
+                              <span className="text-muted-foreground">vs</span>
+                              <EntityLink type="team" id={match.teamB?.id}>
+                                {match.teamB?.name || 'Team B'}
+                              </EntityLink>
+                            </span>
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2">
@@ -207,17 +216,7 @@ export function TournamentDetail() {
                             </div>
                           </TableCell>
                           <TableCell>
-                            <Badge
-                              variant={
-                                match.status === 'completed'
-                                  ? 'success'
-                                  : match.status === 'live'
-                                  ? 'destructive'
-                                  : 'secondary'
-                              }
-                            >
-                              {match.status || 'N/A'}
-                            </Badge>
+                            <StatusBadge status={match.status} />
                           </TableCell>
                           <TableCell className="font-medium">
                             {match.result && match.result.winningTeamName 
@@ -283,7 +282,9 @@ export function TournamentDetail() {
                                       {team.teamId?.logo && (
                                         <img src={team.teamId.logo} alt={team.teamId?.name || 'Team'} className="h-6 w-6 rounded-full" />
                                       )}
-                                      <span>{team.teamId?.name || 'Unknown Team'}</span>
+                                      <EntityLink type="team" id={team.teamId?.id}>
+                                        {team.teamId?.name || 'Unknown Team'}
+                                      </EntityLink>
                                       {group.groupName && (
                                         <Badge variant="outline" className="text-xs">
                                           {group.groupName}
@@ -323,7 +324,9 @@ export function TournamentDetail() {
                                     {team.teamId?.logo && (
                                       <img src={team.teamId.logo} alt={team.teamId?.name || 'Team'} className="h-6 w-6 rounded-full" />
                                     )}
-                                    <span>{team.teamId?.name || 'Unknown Team'}</span>
+                                    <EntityLink type="team" id={team.teamId?.id}>
+                                      {team.teamId?.name || 'Unknown Team'}
+                                    </EntityLink>
                                   </div>
                                 </TableCell>
                                 <TableCell className="text-right">{team.matchesPlayed || 0}</TableCell>

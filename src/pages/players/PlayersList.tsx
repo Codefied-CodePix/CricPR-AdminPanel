@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { /* Trash2, */ ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '../../components/ui/button'
+import { EntityLink } from '../../components/common/EntityLink'
 import { PageHeader } from '../../components/common/PageHeader'
 import { Badge } from '../../components/ui/badge'
 import { ConfirmDeleteDialog } from '../../components/common/ConfirmDeleteDialog'
@@ -289,7 +290,11 @@ export function PlayersList() {
                       className="cursor-pointer"
                       onClick={() => navigate(`/players/${player.playerId}`)}
                     >
-                      <TableCell className="font-medium">{player.name}</TableCell>
+                      <TableCell className="font-medium">
+                        <EntityLink type="player" id={player.playerId}>
+                          {player.name}
+                        </EntityLink>
+                      </TableCell>
                       <TableCell>{player.city}</TableCell>
                       <TableCell>{player.playingRole}</TableCell>
                       <TableCell>{player.battingStyle || '-'}</TableCell>
